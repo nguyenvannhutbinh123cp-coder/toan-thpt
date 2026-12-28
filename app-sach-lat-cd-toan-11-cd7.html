@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuyên đề 7: Quan hệ vuông góc trong không gian – Nguyễn Văn Nhựt Bình</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#5b4bc4,#1f1745);font-family:"Segoe UI",Roboto,Arial,sans-serif}
+#bar{height:54px;display:flex;gap:6px;align-items:center;justify-content:safe center;background:#10141f;color:#fff;padding:0 8px;overflow-x:auto}
+#bar button,#bar select,#bar a{border:0;border-radius:8px;background:#2c3447;color:#fff;font:14px "Segoe UI",Arial;padding:8px 11px;cursor:pointer;white-space:nowrap;text-decoration:none}
+#bar select{max-width:190px}
+#so{font-size:13px;min-width:80px;text-align:center;white-space:nowrap}
+#san{height:calc(100% - 54px);display:flex;align-items:center;justify-content:center;gap:0;padding:10px;overflow:auto}
+#san img{max-height:100%;max-width:100%;background:#fff;box-shadow:0 10px 34px rgba(0,0,0,.45);cursor:zoom-in;aspect-ratio:210/297;min-width:0}
+#san.doi img{max-width:50%}
+#san.to{display:block;text-align:center}
+#san.to img{max-height:none;max-width:none;width:min(1100px,190vw);cursor:zoom-out}
+@media print{#bar{display:none}}
+</style></head><body>
+<div id="bar">
+<button id="bBia">📕 Bìa</button><button id="bTr">◀</button><span id="so"></span><button id="bSau">▶</button>
+<select id="muc" aria-label="Mục lục"><option value="">Mục lục…</option></select>
+<input id="nhay" type="number" min="1" placeholder="Trang" style="width:70px;border-radius:8px;border:0;padding:8px">
+<button id="bFull">⛶ Toàn màn hình</button>
+<a href="cd-toan-11-cd7.pdf" download>⬇ Tải cả sách (PDF)</a><a href="bia-cd-toan-11-cd7.pdf" download>⬇ Tải bìa</a>
+</div>
+<div id="san"></div>
+<script>
+const MA='cd-toan-11-cd7', N=113, GOI=[0, 31, 62, 92], ML=[["Bìa", 0], ["Lời nói đầu", 1], ["Mục lục", 2], ["Bài 1. Hai đường thẳng vuông góc. Đường thẳng vuông góc với mặt phẳng", 3], ["Bài 1 – Bài tập", 4], ["Bài 2. Phép chiếu vuông góc. Góc giữa đường thẳng và mặt phẳng", 18], ["Bài 2 – Bài tập", 18], ["Bài 3. Hai mặt phẳng vuông góc. Góc nhị diện", 33], ["Bài 3 – Bài tập", 33], ["Bài 4. Khoảng cách trong không gian", 48], ["Bài 4 – Bài tập", 48], ["Bài 5. Thể tích khối chóp, lăng trụ, chóp cụt", 63], ["Bài 5 – Bài tập", 63], ["Bài 6. Ôn tập chương: hình học không gian trong thực tiễn", 78], ["Bài 6 – Bài tập", 78], ["Lời giải chi tiết", 89], ["Lời giải bài 1", 89], ["Lời giải bài 2", 93], ["Lời giải bài 3", 97], ["Lời giải bài 4", 101], ["Lời giải bài 5", 105], ["Lời giải bài 6", 109]], $=s=>document.querySelector(s), san=$('#san');
+const kho={}, tai=k=>kho[k]||(kho[k]=fetch(`${MA}-p${k}.json?v=1`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete kho[k];throw e}));
+const goi=i=>GOI.findIndex((d,k)=>i>=d&&(k+1===GOI.length||i<GOI[k+1]));
+let at=0, doi=false, lan=0;
+function nap(img,i){const k=goi(i); tai(k).then(a=>img.src=a[i-GOI[k]]).catch(()=>img.alt='Mạng chậm, bấm ▶ rồi ◀ để tải lại');}
+const trai=i=>!doi||i===0?i:(i%2?i:i-1);
+function ve(){
+  const l=trai(at), ds=doi&&l>0&&l+1<N?[l,l+1]:[l];
+  san.classList.remove('to'); san.classList.toggle('doi',ds.length===2); san.textContent='';
+  for(const i of ds){const m=new Image(); m.alt='Đang tải trang '+(i+1)+'…'; m.style.height='100%'; nap(m,i); m.onclick=()=>{san.classList.toggle('to'); m.style.height=san.classList.contains('to')?'auto':'100%';}; san.appendChild(m);}
+  $('#so').textContent=ds.map(i=>i+1).join('–')+' / '+N;
+  const sau=goi(Math.min(N-1,l+4)); tai(sau).catch(()=>{});
+}
+function toi(i){at=Math.max(0,Math.min(N-1,i)); ve();}
+function lat(d){const l=trai(at); toi(!doi?at+d:l===0?(d>0?1:0):l+2*d<1?0:l+2*d>=N?l:l+2*d);}
+ML.forEach(([ten,tr])=>$('#muc').add(new Option(ten,tr)));
+$('#muc').onchange=e=>{if(e.target.value!=='')toi(+e.target.value); e.target.value=''; e.target.blur();};
+$('#nhay').onchange=e=>{if(e.target.value)toi(e.target.value-1); e.target.blur();};
+$('#bBia').onclick=()=>toi(0); $('#bTr').onclick=()=>lat(-1); $('#bSau').onclick=()=>lat(1);
+$('#bFull').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return; if(e.key==='ArrowRight'||e.key==='PageDown')lat(1); if(e.key==='ArrowLeft'||e.key==='PageUp')lat(-1);});
+let sx=null; addEventListener('touchstart',e=>sx=e.touches.length===1?e.touches[0].clientX:null,{passive:true});
+addEventListener('touchend',e=>{if(sx===null||san.classList.contains('to')||e.target.closest('#bar'))return; const d=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(d)>60)lat(d<0?1:-1);},{passive:true});
+function vua(){const m=san.clientWidth/san.clientHeight>1.3; if(m!==doi){doi=m;} ve();}
+addEventListener('resize',vua); doi=san.clientWidth/san.clientHeight>1.3; ve();
+</script></body></html>
