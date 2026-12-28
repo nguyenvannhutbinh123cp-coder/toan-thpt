@@ -24,8 +24,8 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(circle at 50% 3
 </div>
 <div id="san"></div>
 <script>
-const MA='on-tn-toan-12-cd7', N=67, GOI=[0, 30, 53], ML=[["Bìa", 0], ["Lời nói đầu", 1], ["Mục lục", 2], ["Bài 1. Góc lượng giác và công thức lượng giác", 3], ["Bài 1 – Bài tập", 3], ["Bài 2. Hàm số lượng giác", 14], ["Bài 2 – Bài tập", 14], ["Bài 3. Phương trình lượng giác cơ bản", 24], ["Bài 3 – Bài tập", 24], ["Bài 4. Lượng giác trong thực tiễn", 34], ["Bài 4 – Bài tập", 34], ["Lời giải chi tiết", 47], ["Lời giải bài 1", 47], ["Lời giải bài 2", 52], ["Lời giải bài 3", 57], ["Lời giải bài 4", 62]], $=s=>document.querySelector(s), san=$('#san');
-const kho={}, tai=k=>kho[k]||(kho[k]=fetch(`${MA}-p${k}.json?v=1`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete kho[k];throw e}));
+const MA='on-tn-toan-12-cd7', N=67, GOI=[0, 29, 52], ML=[["Bìa", 0], ["Lời nói đầu", 1], ["Mục lục", 2], ["Bài 1. Góc lượng giác và công thức lượng giác", 3], ["Bài 1 – Bài tập", 3], ["Bài 2. Hàm số lượng giác", 14], ["Bài 2 – Bài tập", 14], ["Bài 3. Phương trình lượng giác cơ bản", 24], ["Bài 3 – Bài tập", 24], ["Bài 4. Lượng giác trong thực tiễn", 34], ["Bài 4 – Bài tập", 34], ["Lời giải chi tiết", 47], ["Lời giải bài 1", 47], ["Lời giải bài 2", 52], ["Lời giải bài 3", 57], ["Lời giải bài 4", 62]], $=s=>document.querySelector(s), san=$('#san');
+const kho={}, tai=k=>kho[k]||(kho[k]=fetch(`${MA}-p${k}.json?v=2`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete kho[k];throw e}));
 const goi=i=>GOI.findIndex((d,k)=>i>=d&&(k+1===GOI.length||i<GOI[k+1]));
 let at=0, doi=false, lan=0;
 function nap(img,i){const k=goi(i); tai(k).then(a=>img.src=a[i-GOI[k]]).catch(()=>img.alt='Mạng chậm, bấm ▶ rồi ◀ để tải lại');}
