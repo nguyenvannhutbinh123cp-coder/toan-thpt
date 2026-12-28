@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuyên đề 6: Phương trình bậc hai một ẩn. Định lí Viète – Toán 9 – Nguyễn Văn Nhựt Bình</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#7a2c4a,#350f1f);font-family:"Segoe UI",Roboto,Arial,sans-serif}
+body{display:flex;flex-direction:column}
+#bar{flex:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:#10141f;color:#fff;padding:6px;min-height:54px}
+#bar button,#bar select,#bar a{border:0;border-radius:8px;background:#2c3447;color:#fff;font:14px "Segoe UI",Arial;padding:8px 11px;cursor:pointer;white-space:nowrap;text-decoration:none}
+#bar button:hover,#bar a:hover,#bar select:hover{background:#46516b}
+#bar select{max-width:210px}
+#num{font-size:13px;min-width:80px;text-align:center}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;perspective:2800px;overflow:hidden}
+#wrap{position:relative;flex:none}
+#book{position:relative;width:1240px;height:877px;transform-style:preserve-3d}
+#book.one{width:620px}
+.page{position:absolute;top:0;width:620px;height:877px;background:#fff;overflow:hidden}
+.page.L{left:0;box-shadow:inset -20px 0 26px -20px rgba(0,0,0,.4),0 10px 34px rgba(0,0,0,.45)}
+.page.R{left:620px;box-shadow:inset 20px 0 26px -20px rgba(0,0,0,.4),0 10px 34px rgba(0,0,0,.45)}
+#book.one .page{left:0}
+.page img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+.leaf{position:absolute;top:0;width:620px;height:877px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.1,.3,1);z-index:5}
+.leaf>.page{left:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf>.page.back{transform:rotateY(180deg)}
+.fade{animation:vao .4s ease}@keyframes vao{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;z-index:30;overflow:auto;text-align:center;padding:14px}
+#modal img{width:100%;max-width:1190px;background:#fff;cursor:zoom-in}
+#modal button{position:fixed;right:16px;top:10px;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-size:14px}
+#modal.to{text-align:left}#modal.to img{width:240%;max-width:none;cursor:zoom-out}
+#goiy{display:none;flex:none;color:#fff;font-size:12px;text-align:center;padding:0 8px 8px;opacity:.85}
+@media (max-width:760px){#bar{gap:4px;min-height:0}#bar button,#bar select,#bar a{font-size:12px;padding:6px 8px}#bFull{display:none}#num{min-width:60px;font-size:12px}#goiy{display:block}}
+#in{display:none}
+@media print{@page{size:A4;margin:0}html,body{height:auto;overflow:visible;display:block;background:#fff}#bar,#stage,#modal,#goiy{display:none!important}#in{display:block}#in img{width:210mm;height:296mm;object-fit:contain;display:block;break-after:page}}
+</style></head><body>
+<div id="bar">
+<button id="bBia">⏮ Bìa</button><button id="bMl">📑 Mục lục</button><button id="bDa">✅ Đáp án</button>
+<button id="bTr">◀ Trước</button><span id="num"></span><button id="bSau">Sau ▶</button>
+<select id="chon" aria-label="Chọn phần"><option value="">Chọn bài, phần…</option></select>
+<input id="nhay" type="number" min="1" placeholder="Trang" style="width:70px;border-radius:8px;border:0;padding:8px">
+<button id="bIn">🖨 In</button><button id="bFull">⛶ Toàn màn hình</button>
+<a href="toan9-cd6.pdf" download>⬇ Tải cả sách</a><a href="bia-toan9-cd6.pdf" download>⬇ Tải bìa</a>
+</div>
+<div id="stage"><div id="wrap"><div id="book"></div></div></div>
+<div id="goiy">Vuốt ngang để lật trang · Chạm vào trang để phóng to cho dễ đọc</div>
+<div id="modal"><button>✕ Đóng</button><div></div></div>
+<div id="in"></div>
+<script>
+const MA='toan9-cd6', N=42, GOI=[0, 18, 36], ML=[["Bìa", 0], ["Lời nói đầu", 1], ["Mục lục", 2], ["Bài 1. Phương trình bậc hai một ẩn", 3], ["· Bài 1 · Ví dụ mẫu", 3], ["· Bài 1 · Phần I – Trắc nghiệm", 4], ["· Bài 1 · Phần II – Đúng sai", 9], ["· Bài 1 · Phần III – Trả lời ngắn", 12], ["· Bài 1 · Phần IV – Tự luận", 13], ["Bài 2. Định lí Viète và ứng dụng", 15], ["· Bài 2 · Ví dụ mẫu", 15], ["· Bài 2 · Phần I – Trắc nghiệm", 16], ["· Bài 2 · Phần II – Đúng sai", 22], ["· Bài 2 · Phần III – Trả lời ngắn", 25], ["· Bài 2 · Phần IV – Tự luận", 27], ["Đáp án và lời giải", 30], ["· Lời giải bài 1", 30], ["· Lời giải bài 2", 35]], DA=30, PHAN=[["bài 1", 3, 15], ["bài 2", 15, 30], ["phần lời giải", 30, 42]], $=s=>document.querySelector(s), book=$('#book'), cuoi=N-1;
+const kho={}, tai=k=>kho[k]||(kho[k]=fetch(`${MA}-p${k}.json?v=42`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete kho[k];throw e}));
+const goi=i=>GOI.findIndex((d,k)=>i>=d&&(k+1===GOI.length||i<GOI[k+1]));
+const anh=i=>{const k=goi(i);return tai(k).then(a=>a[i-GOI[k]]);};
+function pageEl(i,side){
+  const d=document.createElement('div'); d.className='page '+side;
+  if(i<0||i>cuoi){d.style.background='#eef6fb';return d;}
+  const m=new Image(); m.alt='Đang tải trang '+(i+1)+'…'; m.dataset.to=i;
+  anh(i).then(s=>m.src=s,()=>m.alt='Chưa tải được trang này. Em kiểm tra mạng rồi lật lại.');
+  d.appendChild(m); return d;
+}
+let at=0, one=false, busy=false;
+const leftOf=i=>one?i:(i===0?-1:(i%2?i:i-1));
+const don=i=>!one&&(i===0||(i===cuoi&&leftOf(i)===cuoi));
+function render(){
+  book.innerHTML='';
+  const l=leftOf(at);
+  if(one) book.appendChild(pageEl(at,'L'));
+  else if(don(at)){const c=pageEl(at,'R'); c.style.left='310px'; book.appendChild(c);}
+  else book.append(pageEl(l,'L'),pageEl(l+1,'R'));
+  $('#num').textContent=(one||don(at)||l+1>cuoi)?`${at+1} / ${N}`:`${l+1}–${l+2} / ${N}`;
+  const p=dangXem(); $('#bIn').textContent=p?'🖨 In '+p[0]:'🖨 In trang đang xem';
+  if(at+4<N) tai(goi(at+4)).catch(()=>{});
+}
+const dangXem=()=>PHAN.find(p=>at>=p[1]&&at<p[2]);
+function fade(){book.classList.remove('fade');void book.offsetWidth;book.classList.add('fade');}
+function go(dir){
+  if(busy)return;
+  let t;
+  if(one) t=at+dir;
+  else if(at===0) t=dir>0?1:0;
+  else { t=leftOf(at)+2*dir; if(dir<0&&leftOf(at)===1) t=0; }
+  if(t<0||t>cuoi||t===at)return;
+  if(one||at===0||t===0||don(t)||don(at)){at=t;render();fade();return;}
+  busy=true;
+  const l=leftOf(at), leaf=document.createElement('div'); leaf.className='leaf';
+  book.innerHTML='';
+  if(dir>0){
+    book.append(pageEl(l,'L'),pageEl(t+1,'R'));
+    leaf.style.left='620px'; leaf.style.transformOrigin='left center';
+    const a=pageEl(l+1,'R'), b=pageEl(t,'L'); b.classList.add('back'); leaf.append(a,b);
+  }else{
+    book.append(pageEl(t,'L'),pageEl(l+1,'R'));
+    leaf.style.left='0'; leaf.style.transformOrigin='right center';
+    const a=pageEl(l,'L'), b=pageEl(t+1,'R'); b.classList.add('back'); leaf.append(a,b);
+  }
+  book.appendChild(leaf); void leaf.offsetWidth;
+  leaf.style.transform=`rotateY(${dir>0?-180:180}deg)`;
+  setTimeout(()=>{at=t;busy=false;render();},730);
+}
+function jump(i){ if(busy)return; at=Math.max(0,Math.min(cuoi,i)); fit(); render(); fade(); }
+function fit(){
+  const st=$('#stage'), W=st.clientWidth-20, H=st.clientHeight-24;
+  one=W/H<1.1;
+  book.classList.toggle('one',one);
+  const bw=one?620:1240, s=Math.min(W/bw,H/877), w=$('#wrap');
+  w.style.width=bw+'px'; w.style.height='877px'; w.style.transform=`scale(${s})`;
+  w.style.margin=`${-(877*(1-s))/2}px ${-(bw*(1-s))/2}px`;
+}
+ML.forEach(([ten,tr])=>$('#chon').add(new Option(ten,tr)));
+$('#chon').onchange=e=>{if(e.target.value!=='')jump(+e.target.value); e.target.value=''; e.target.blur();};
+$('#nhay').onchange=e=>{if(e.target.value)jump(e.target.value-1); e.target.blur();};
+let dangIn=false;
+$('#bIn').onclick=async()=>{
+  if(dangIn)return; dangIn=true;
+  const p=dangXem(), a=p?p[1]:at, b=p?p[2]:at+1;
+  $('#bIn').textContent='Đang chuẩn bị…';
+  try{
+    const ds=await Promise.all(Array.from({length:b-a},(_,k)=>anh(a+k)));
+    $('#in').innerHTML=ds.map(s=>`<img src="${s}" alt="">`).join('');
+    await Promise.all([...document.querySelectorAll('#in img')].map(i=>i.decode().catch(()=>{})));
+    print();
+  }catch(e){alert('Chưa tải đủ trang để in. Kiểm tra mạng rồi bấm lại.');}
+  dangIn=false; render();
+};
+$('#bFull').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('#bBia').onclick=()=>jump(0); $('#bMl').onclick=()=>jump(2); $('#bDa').onclick=()=>jump(DA);
+$('#bTr').onclick=()=>go(-1); $('#bSau').onclick=()=>go(1);
+const dong=()=>$('#modal').style.display='none';
+document.addEventListener('click',e=>{
+  const tr=e.target.closest('.page img');
+  if(tr){ if(at===0){go(1);return;} const m=$('#modal'); $('#modal div').innerHTML=`<img src="${tr.src}" alt="">`; m.classList.remove('to'); m.style.display='block'; m.scrollTop=0; m.scrollLeft=0; return;}
+  if(e.target.matches('#modal img')){$('#modal').classList.toggle('to');return;}
+  if(e.target.closest('#modal'))dong();
+});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape')dong();
+  if($('#modal').style.display==='block'||e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1);
+});
+let sx=null; addEventListener('touchstart',e=>sx=e.touches.length===1&&(!window.visualViewport||visualViewport.scale<1.05)?e.touches[0].clientX:null,{passive:true});
+addEventListener('touchend',e=>{if(sx===null||$('#modal').style.display==='block'||e.target.closest('#bar'))return; const d=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(d)>60)go(d<0?1:-1);},{passive:true});
+addEventListener('resize',()=>{if(!busy){fit();render();}});
+fit(); render();
+</script>
+</body></html>
